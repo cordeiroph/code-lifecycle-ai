@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Vim
+*.swp
+*.swo
+*~
+.vim/
+
+# Claude
+.claude/
+
+# Demo
+demo/
