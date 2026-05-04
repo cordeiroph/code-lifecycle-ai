@@ -25,8 +25,8 @@ Each agent has a strict **memory file contract** — it reads and writes only it
 | Agent | Reads | Writes |
 |---|---|---|
 | `feature-analyst` | `features/summary.md` (duplicate check only) | `features/<slug>.md`, `features/summary.md` |
-| `feature-architect` | `features/summary.md` (summary entry only), `architecture/*.md` (Technology Decisions section only), `skills/<lang>/SKILL.md` | `architecture/<slug>.md` |
-| `feature-developer` | `features/<slug>.md`, `architecture/<slug>.md`, `codebase-index.md`, `skills/<lang>/SKILL.md` | `src/<slug>/**`, `codebase-index.md` |
+| `feature-architect` | `features/summary.md` (summary entry only), `architecture/*.md` (Technology Decisions section only), `skills/<lang>/SKILL.md`, `skills/programming-languages/python-patterns/SKILL.md` (Python features only) | `architecture/<slug>.md` |
+| `feature-developer` | `features/<slug>.md`, `architecture/<slug>.md`, `codebase-index.md`, `skills/<lang>/SKILL.md`, `skills/programming-languages/python-test/SKILL.md` (Python features only) | `src/<slug>/**`, `codebase-index.md` |
 
 Agents must **never** read outside their contract — this is the primary token optimization mechanism.
 
@@ -51,6 +51,26 @@ All persistent state lives under `.claude/memory/`:
 Skills live in `skills/programming-languages/<lang>/SKILL.md` and are consumed by `feature-architect` (for context7 Library IDs) and `feature-developer` (for test runner, BDD framework, file naming, assertions, mocking).
 
 When adding a new language skill, follow the structure of an existing one — the required sections are: Test Runner, BDD Framework, File Naming Conventions, Assertion Style, Mocking, context7 Library IDs.
+
+### Available Language Skills
+
+| Skill | Path | Used By |
+|---|---|---|
+| `python-test` | `skills/programming-languages/python-test/SKILL.md` | `feature-developer` — test runner, BDD framework, file naming, assertions, mocking |
+| `python-patterns` | `skills/programming-languages/python-patterns/SKILL.md` | `feature-architect`, `feature-developer`, `python-reviewer` agent (Pythonic idioms, PEP 8, type hints reference) |
+| `java` | `skills/programming-languages/java/SKILL.md` | `feature-architect`, `feature-developer` |
+| `typescript` | `skills/programming-languages/typescript/SKILL.md` | `feature-architect`, `feature-developer` |
+
+## Reviewer Agents
+
+Two standalone reviewer agents live in `.claude/agents/reviewer/`. They are **not** part of the 3-agent pipeline — they run on-demand after code is written.
+
+| Agent | File | When to Use |
+|---|---|---|
+| `python-reviewer` | `.claude/agents/reviewer/python-reviewer.md` | After any Python code change — checks PEP 8, type hints, Pythonic idioms, security, and performance. **MUST be used on Python projects.** References the `python-patterns` skill for detailed examples. |
+| `security-reviewer` | `.claude/agents/reviewer/security-reviewer.md` | Proactively after writing code that handles user input, authentication, API endpoints, or sensitive data. Flags OWASP Top 10, hardcoded secrets, SSRF, injection, and unsafe crypto. |
+
+Reviewer agents output findings only — they do not modify files unless explicitly asked.
 
 ## Slash Commands
 

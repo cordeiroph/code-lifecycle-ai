@@ -45,8 +45,10 @@ Follow these steps:
    - The rewritten prompt preserves the full intent of the original — nothing is lost or added beyond what the user meant.
    - The rewritten prompt is self-contained: it can be understood and executed without the original prompt.
 
-7. **Output ONLY the improved prompt.** Do not include commentary, explanations, before/after comparisons, or metadata. The output must be the improved prompt text and nothing else — ready to be used directly as a new user message.
+7. **Output the improved prompt.** Do not include commentary, explanations, before/after comparisons, or metadata. The output must be the improved prompt text — ready to be used directly as a new user message.
+
+8. **Ask to proceed or revise.** After outputting the improved prompt, ask the user: "Would you like to (a) proceed with this prompt, (b) make changes, or (c) start over?" Wait for their response before taking any action. If they choose to make changes, apply their feedback and repeat from step 6. If they choose to proceed, execute the improved prompt as a new instruction.
 
 ## Response Format
 
-Your response must contain ONLY the rewritten prompt. No preamble, no explanation, no headers, no markdown formatting around it. Just the improved prompt text, ready to be copy-pasted as a new Claude Code user message.
+Output the rewritten prompt, then on a new line ask the user whether they want to proceed, make changes, or start over. No preamble before the prompt itself.
